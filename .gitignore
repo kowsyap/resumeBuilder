@@ -1,0 +1,19 @@
+# Python environment
+.venv/
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store
+
+# Local Claude Code settings (machine-specific permissions)
+.claude/settings.local.json
+
+# Personal resume data — only the .example.yaml templates are tracked
+data/master.yaml
+data/profile.yaml
+
+# Job descriptions and every generated resume/report are personal,
+# per-application data — never published
+jds/*.txt
+generated/

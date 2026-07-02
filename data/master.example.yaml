@@ -1,0 +1,70 @@
+# EXAMPLE FILE — copy this to data/master.yaml and replace with your own
+# real resume content. This is the file every PDF is built from, so keep it
+# complete and true — the JD pipeline only reorders/reword existing content
+# here, it never invents anything not present in this file.
+#
+# Bold text in any bullet uses **double asterisks**, e.g. "Built **APIs**
+# using Python" — the renderer turns that into real bold text in the PDF.
+
+name: Jane Alexandra Doe
+contact:
+  location: Austin, TX
+  phone: "+1 (555) 123-4567"
+  email: jane.doe@example.com
+  website: janedoe.example.com
+
+summary: >-
+  Backend engineer with experience building reliable, scalable services and developer
+  tooling. Seeking backend, platform, and infrastructure roles, with a strong foundation
+  in distributed systems, API design, and CI/CD automation.
+
+experience:
+  - title: Backend Engineer
+    org: Example Tech Inc
+    dates: 2022 – Present
+    location: USA
+    bullets:
+      - "Designed and built **RESTful APIs** serving 2M+ requests/day, reducing average latency by **40%** through caching and query optimization."
+      - "Led migration of a monolith to **microservices**, improving deployment frequency from weekly to multiple times per day."
+      - "Built **CI/CD pipelines** using GitHub Actions and Docker, cutting deployment time from 30 minutes to under 5."
+      - "Mentored 3 junior engineers on backend architecture and code review practices."
+
+  - title: Software Engineer
+    org: Example Startup Co
+    dates: 2019 – 2022
+    location: USA
+    bullets:
+      - "Developed a **data ingestion pipeline** processing 500K events/day using Python and Kafka."
+      - "Implemented **automated testing** that raised backend test coverage from 45% to 85%."
+      - "Collaborated with product and design teams to ship 6 major features end-to-end."
+
+education:
+  - school: Example State University
+    degree: Bachelor's in Computer Science
+    detail: "GPA: 3.7/4.0"
+    dates: 2015 – 2019
+    location: USA
+
+skills:
+  - label: Languages
+    items: Python, Go, JavaScript, TypeScript, SQL
+  - label: Backend & APIs
+    items: Django, FastAPI, Node.js, GraphQL, gRPC
+  - label: Data & Messaging
+    items: PostgreSQL, Redis, Kafka, Elasticsearch
+  - label: Cloud & DevOps
+    items: AWS, Docker, Kubernetes, Terraform, GitHub Actions
+  - label: Testing & Tooling
+    items: pytest, Jest, Datadog, Grafana
+
+projects:
+  - name: Example Project One — Internal Deployment Dashboard
+    tech: React, FastAPI, PostgreSQL
+  - name: Example Project Two — Rate Limiter Library
+    tech: Go, Redis
+
+publications: []
+
+certificates:
+  - AWS Certified Solutions Architect
+  - Certified Kubernetes Administrator

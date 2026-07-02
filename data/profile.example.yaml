@@ -1,0 +1,80 @@
+# EXAMPLE FILE — copy this to data/profile.yaml and fill in your own details.
+#
+# This file holds facts about you: who you are, what roles you want, your
+# pay expectations, and anything that would rule a job out (citizenship,
+# clearance, degree needed). The JD pipeline reads it to skip jobs you're
+# not eligible for before doing any other work, and to name your PDF files.
+# It is never printed into a resume — only used for checks and comparisons.
+
+candidate:
+  full_name: "Jane Alexandra Doe"
+  nickname: "Jane"    # used as the resume filename prefix, e.g. jane_resume_master.pdf
+  email: "jane.doe@example.com"
+  phone: "+1 (555) 123-4567"
+  location: "Austin, TX"
+  linkedin: "https://www.linkedin.com/in/janedoe/"
+  portfolio_url: "https://janedoe.example.com"
+  github: "https://github.com/janedoe"
+
+target_roles:
+  primary:
+    - "Software Engineer"
+    - "Backend Engineer"
+    - "Platform Engineer"
+
+  archetypes:
+    - name: "Backend / Platform Engineer"
+      level: "Mid"
+      fit: "primary"
+
+    - name: "Full-Stack Engineer"
+      level: "Mid"
+      fit: "secondary"
+
+    - name: "DevOps / SRE"
+      level: "Mid"
+      fit: "adjacent"
+
+narrative:
+  headline: "Backend engineer focused on reliable, scalable systems"
+
+  exit_story: "Moved from a general software engineering role into backend and platform work, focusing on distributed systems and developer tooling."
+
+  superpowers:
+    - "API design and backend architecture"
+    - "Distributed systems and data pipelines"
+    - "CI/CD automation"
+    - "Performance profiling and optimization"
+
+  proof_points:
+    - name: "Example Project One"
+      url: ""
+      hero_metric: "Cut request latency by 40%"
+
+    - name: "Example Project Two"
+      url: ""
+      hero_metric: "Automated deployment across 5 services"
+
+compensation:
+  target_range: "$120K-160K"
+  currency: "USD"
+  minimum: "$100K"
+  location_flexibility: "Open to remote, hybrid, and relocation within US"
+
+location:
+  country: "United States"
+  city: "Austin"
+  timezone: "CST"
+  visa_status: "US Citizen"                 # e.g. "US Citizen" | "Green Card" | "F-1 (STEM OPT)" | "H1B"
+  citizenship: "US Citizen"
+  security_clearance: "None — not currently held"
+  deal_breakers:
+    # Roles with ANY of these requirements must be SKIPPED — candidate is ineligible.
+    # Leave empty, or list phrases the pipeline should watch for, e.g.:
+    - "Requires active security clearance"
+    - "Requires PhD"
+
+education:
+  highest_completed_degree: "Bachelor's in Computer Science"
+  in_progress_degree: ""
+  has_phd: false
