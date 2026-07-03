@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>{{ name }} - Cover Letter</title>
+<link rel="stylesheet" href="cover_letter.css">
+</head>
+<body>
+
+{% if target_notice %}
+<div class="target-banner">{{ target_notice }}</div>
+{% endif %}
+
+{% include '_icons.html.j2' %}
+
+<div class="name">{{ name }}</div>
+<div class="contact">
+  <span class="c-item">{{ icon_pin }}{{ contact.location }}</span>
+  <span class="c-item">{{ icon_phone }}{{ contact.phone }}</span>
+  <span class="c-item">{{ icon_mail }}{{ contact.email }}</span>
+  <span class="c-item">{{ icon_globe }}{{ contact.website }}</span>
+</div>
+{% if linkedin %}
+<div class="linkedin-row">{{ icon_link }}{{ linkedin }}</div>
+{% endif %}
+
+<div class="date">{{ date }}</div>
+
+<div class="salutation">{{ salutation }}</div>
+
+{% for p in paragraphs %}
+<div class="body-paragraph">{{ p | bold }}</div>
+{% endfor %}
+
+<div class="closing">{{ closing }}<br>{{ name }}<br>{{ contact.email }}</div>
+
+</body>
+</html>

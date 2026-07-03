@@ -1,0 +1,57 @@
+# EXAMPLE FILE — copy this to data/cover_letter.yaml and replace with your
+# own content. This is the source every tailored cover letter is built from,
+# the same way data/master.yaml is the source for resumes.
+#
+# [Role Title] and [Company Name] are plain-text placeholders — when
+# tailoring for a specific job, replace them with the real values (this is
+# not Jinja syntax, just a find-and-replace convention).
+#
+# Bold text uses **double asterisks**, same convention as the resume.
+
+name: Jane Alexandra Doe
+contact:
+  location: Austin, TX
+  phone: "+1 (555) 123-4567"
+  email: jane.doe@example.com
+  website: janedoe.example.com
+linkedin: www.linkedin.com/in/janedoe
+
+date: ""   # left blank -> filled in automatically with today's date at render time
+
+salutation: "Dear Hiring Manager,"
+
+paragraphs:
+  - >-
+    I am writing to express my strong interest in the **[Role Title]** position at **[Company Name]**. With a
+    solid background in backend systems, distributed architecture, and API design, along with hands-on
+    experience in performance optimization, I am excited about the opportunity to contribute to reliable,
+    scalable software solutions.
+
+  - >-
+    As a solution-driven backend engineer, I have developed my expertise through both industry experience and
+    hands-on project work. I built a strong foundation in computer science during my undergraduate studies at
+    Example State University, and further strengthened it through roles including Software Engineer at Example
+    Startup Co and my current work as a Backend Engineer at Example Tech Inc.
+
+  - >-
+    At Example Startup Co, I developed a data ingestion pipeline processing 500K events/day using Python and
+    Kafka, and implemented automated testing that raised backend test coverage from 45% to 85%. In my current
+    role at Example Tech Inc, I designed and built RESTful APIs serving 2M+ requests/day, reducing average
+    latency by **40%** through caching and query optimization.
+
+  - >-
+    I led the migration of a monolith to microservices, improving deployment frequency from weekly to multiple
+    times per day, and built CI/CD pipelines that cut deployment time from 30 minutes to under 5. These
+    experiences have given me a strong, practical foundation in building and operating production systems at
+    scale.
+
+  - >-
+    I am highly motivated by the opportunity to contribute to backend and platform engineering solutions at
+    **[Company Name]**. I am eager to apply my experience in API design, distributed systems, and deployment
+    automation within a collaborative engineering environment.
+
+  - >-
+    Thank you for your time and consideration. I would welcome the opportunity to discuss how my background
+    aligns with your needs. I can be reached at +1 (555) 123-4567 or jane.doe@example.com.
+
+closing: "Sincerely,"

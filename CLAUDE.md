@@ -8,23 +8,44 @@ pipeline described below.
 ## Project layout
 
 ```
-data/master.yaml            canonical resume content — never edited by the pipeline
-data/master.example.yaml    filled-in example showing the expected structure
-data/profile.yaml           your eligibility facts + candidate identity (candidate.nickname drives output filenames)
-data/profile.example.yaml   filled-in example showing the expected structure
-src/template/                HTML/CSS template that renders any data.yaml into the reference-matching PDF layout
-src/scripts/render.py        data.yaml -> PDF, with dynamic <firstname>_resume_*.pdf naming (see below)
-src/scripts/new_job.py       scaffolds generated/<slug>/ from master.yaml
-jds/                          DROP JD .txt FILES HERE — one job description per file
-generated/master/             base resume render (from data/master.yaml, no JD tailoring) — kept separate from data/
-generated/<slug>/             per-job output: jd.txt, data.yaml, <firstname>_resume_<slug>.pdf, report.md
+data/master.yaml               canonical resume content — never edited by the pipeline
+data/master.example.yaml       filled-in example showing the expected structure
+data/cover_letter.yaml         canonical cover letter content (modular paragraphs, same rules as master.yaml)
+data/cover_letter.example.yaml filled-in example showing the expected structure
+data/profile.yaml              your eligibility facts + candidate identity (candidate.nickname drives output filenames)
+data/profile.example.yaml      filled-in example showing the expected structure
+src/template/                   HTML/CSS templates: resume.html.j2 + style.css, cover_letter.html.j2 + cover_letter.css,
+                                 _icons.html.j2 (shared SVG icon partial used by both)
+src/scripts/render.py           data.yaml -> resume PDF, dynamic <firstname>_resume_*.pdf naming (see below)
+src/scripts/render_cover_letter.py   cover_letter.yaml -> cover letter PDF, dynamic <firstname>_cover_letter_*.pdf naming
+src/scripts/new_job.py          scaffolds generated/<slug>/ from master.yaml AND cover_letter.yaml
+jds/                             DROP JD .txt FILES HERE — one job description per file
+generated/master/                base resume + cover letter render (no JD tailoring) — kept separate from data/
+generated/<slug>/                per-job output:
+  jd.txt                           the job description
+  data.yaml                        the SUBMITTABLE tailored resume — truthful only, ever
+  <firstname>_resume_<slug>.pdf        rendered from data.yaml — this is what you actually submit
+  cover_letter.yaml                 the SUBMITTABLE tailored cover letter — paired with data.yaml, same
+                                     truthfulness rules
+  <firstname>_cover_letter_<slug>.pdf   rendered from cover_letter.yaml
+  data.target.yaml                  OPTIONAL, only created if data.yaml can't truthfully reach the
+                                     fit target (see "Two files, three scorecards" below) — a projected
+                                     resume assuming you complete specific learning items. NOT submittable
+                                     until you confirm you've actually done them.
+  <firstname>_resume_<slug>_TARGET.pdf   rendered from data.target.yaml — same visual style as
+                                     the real resume, distinguished only by the _TARGET filename suffix
+  cover_letter.target.yaml          OPTIONAL, paired with data.target.yaml — only created alongside it,
+                                     referencing the same projected/not-yet-true achievements
+  <firstname>_cover_letter_<slug>_TARGET.pdf   rendered from cover_letter.target.yaml
+  report.md                         three scorecards + gap analysis (see below)
 ```
 
-Output filenames are never hardcoded: `src/scripts/render.py` reads `data/profile.yaml`'s
-`candidate.nickname` (falling back to the first token of `candidate.full_name`
-if no nickname is set), lowercases it, and prefixes every rendered PDF with
-`<firstname>_resume_` (e.g. `kowsyap_resume_master.pdf`,
-`kowsyap_resume_Acme_FPGA_Engineer.pdf`). If `candidate.nickname` ever
+Output filenames are never hardcoded: `render.py` and `render_cover_letter.py`
+both read `data/profile.yaml`'s `candidate.nickname` (falling back to the
+first token of `candidate.full_name` if no nickname is set), lowercase it,
+and prefix every rendered PDF with `<firstname>_resume_` or
+`<firstname>_cover_letter_` respectively (e.g. `kowsyap_resume_master.pdf`,
+`kowsyap_cover_letter_Acme_FPGA_Engineer.pdf`). If `candidate.nickname` ever
 changes, every future render picks that up automatically — nothing else
 needs to be updated.
 
@@ -52,7 +73,9 @@ the GTK3 runtime needs to be installed once beforehand (see `README.md`).
 | `python src/scripts/render.py data/master.yaml` | Render your master resume to `generated/master/<firstname>_resume_master.pdf` (base copy, no JD tailoring, auto-created folder). |
 | `python src/scripts/render.py generated/<slug>/data.yaml` | Render a tailored job folder's data to `generated/<slug>/<firstname>_resume_<slug>.pdf`. |
 | `python src/scripts/render.py data/master.yaml some/explicit/path.pdf` | Explicit output path always overrides the automatic naming — use for one-off previews. |
-| `python src/scripts/new_job.py "Company_Role"` | Scaffold `generated/Company_Role/` with a blank `jd.txt` and a copy of `master.yaml`. |
+| `python src/scripts/render_cover_letter.py data/cover_letter.yaml` | Render your master cover letter to `generated/master/<firstname>_cover_letter_master.pdf`. |
+| `python src/scripts/render_cover_letter.py generated/<slug>/cover_letter.yaml` | Render a tailored job folder's cover letter to `generated/<slug>/<firstname>_cover_letter_<slug>.pdf`. |
+| `python src/scripts/new_job.py "Company_Role"` | Scaffold `generated/Company_Role/` with a blank `jd.txt` and copies of both `master.yaml` and `cover_letter.yaml`. |
 | `python src/scripts/new_job.py "Company_Role" jds/somejd.txt` | Same, but pre-fills `jd.txt` from an existing file. |
 | `deactivate` | Leave the venv. |
 
@@ -63,7 +86,8 @@ the GTK3 runtime needs to be installed once beforehand (see `README.md`).
 | "Add \<X\> to the \<role\> bullet in master.yaml" / any direct edit request | I edit `data/master.yaml` directly. |
 | "Rerender" / "regenerate the PDF" | I re-run `src/scripts/render.py` on whichever file we were last working on. |
 | "Generate a resume from master" / "render my base resume" | I run `src/scripts/render.py` on `data/master.yaml`, landing in `generated/master/`. |
-| "Process the JDs" / "run the pipeline" / "go through jds/" | I run the full per-JD pipeline (eligibility screen → clarify → tailor → approve → render → report) from `CLAUDE.md` on every unprocessed file in `jds/`. |
+| "Add \<X\> to my cover letter" / edit request | I edit `data/cover_letter.yaml` directly. |
+| "Process the JDs" / "run the pipeline" / "go through jds/" | I run the full per-JD pipeline (eligibility screen → clarify → tailor resume + cover letter → approve → render both → report) from `CLAUDE.md` on every unprocessed file in `jds/`. |
 | "Process just \<jds/somefile.txt\>" | Same pipeline, scoped to one JD. |
 | "Redo the tailoring for \<slug\>" | I edit that job's `generated/<slug>/data.yaml` in place and re-render (master.yaml untouched). |
 | "Run it unattended" / "skip approval for this batch" | I run the pipeline without pausing for per-JD approval, but I still stop on eligibility hard-blockers and genuinely blocking questions. |
@@ -138,8 +162,9 @@ tailoring direction.
 python src/scripts/new_job.py "<slug>" jds/<file>.txt
 ```
 
-This copies `data/master.yaml` into `generated/<slug>/data.yaml` and copies
-the JD into `generated/<slug>/jd.txt`. `data/master.yaml` itself is never
+This copies `data/master.yaml` into `generated/<slug>/data.yaml`, copies
+`data/cover_letter.yaml` into `generated/<slug>/cover_letter.yaml`, and
+copies the JD into `generated/<slug>/jd.txt`. Neither master file is ever
 touched by this pipeline.
 
 ### 5. Tailor `generated/<slug>/data.yaml` — minimal-change principle
@@ -176,11 +201,38 @@ If a JD requires something genuinely missing from `master.yaml`, do not
 paper over it — leave it out and let the report (step 9) surface it as a
 gap instead.
 
+### 5a. Tailor `generated/<slug>/cover_letter.yaml` — same rules, plus placeholders
+
+Do this alongside step 5, keeping the cover letter consistent with whatever
+the tailored resume ends up saying (same job title, same emphasis) — the
+two documents are a matched pair, not independent.
+
+**Fill in the placeholders first:** replace every `[Role Title]` and
+`[Company Name]` in `cover_letter.yaml` with the real values from the JD —
+these are plain-text placeholders (find-and-replace), not template syntax.
+
+**Then apply the same minimal-change principle as step 5:**
+- Reorder the `paragraphs` list so the achievement most relevant to this JD
+  comes first among the experience paragraphs (the opening/background/
+  closing/thank-you paragraphs stay in their structural position — only
+  the achievement-specific paragraphs in the middle are reorderable).
+- Reword a sentence to mirror the JD's terminology for something already
+  true, exactly as in step 5.
+- Trim a paragraph describing an achievement that's irrelevant to this JD
+  if the letter is running long — a cover letter should stay to about one
+  page, same spirit as the resume's single-page rule, though it's judged
+  by feel (a short paragraph spilling one line onto a second page isn't
+  worth agonizing over the way resume overflow is).
+- **Never** invent an achievement, reference a company/technology not in
+  `master.yaml`, or claim something the resume doesn't also support — if
+  the resume doesn't say it, the cover letter can't either.
+
 ### 6. Layout constraints (hard rules — enforce before approval)
 
-**Single page is non-negotiable.** After any tailoring edit, render the
-in-progress `data.yaml` to a scratch PDF and check the page count (read the
-rendered PDF back and confirm it's one page). If it's more than one page:
+**Single page is non-negotiable for the resume.** After any tailoring edit,
+render the in-progress `data.yaml` to a scratch PDF and check the page count
+(read the rendered PDF back and confirm it's one page). If it's more than
+one page:
 - Trim further — cut the least JD-relevant bullet(s) or project(s) first,
   same rule as step 5 (never delete a whole experience/education entry).
 - Do **not** fix overflow by shrinking font size, margins, or line-height in
@@ -189,6 +241,12 @@ rendered PDF back and confirm it's one page). If it's more than one page:
   solved with content trimming, never a template/styling change.
 - Repeat trim → re-render → re-check until it fits on one page. Only then
   proceed to step 7 with a layout that already fits.
+
+**One page is the target, not a hard rule, for the cover letter.** Render
+the in-progress `cover_letter.yaml` to a scratch PDF the same way. If a
+paragraph or two spills onto a second page, trim the least-relevant
+achievement paragraph rather than agonize over it — but don't burn multiple
+iteration passes on a single spilled line the way you would for the resume.
 
 **Visual balance.** Don't let trimming leave a section looking stranded or
 lopsided — e.g. a Certificates or Publications section with only one short
@@ -201,96 +259,173 @@ Certificates) stay present unless a section is genuinely empty in
 
 ### 7. Get explicit approval before rendering
 
-Show the user a concise before/after summary of the proposed edits (not the
-whole file) — e.g. "Reordered Skills to lead with X, Y; reworded bullet 3
-under Infosys to say 'CI/CD automation' instead of 'deployment pipelines';
-moved Project Z above Project W." Wait for approval. If the user asks for
-changes, revise `data.yaml` and show the updated diff again before
-proceeding (re-verify the single-page constraint from step 6 again if the
-requested changes add content). Do not render until approved.
+Show the user a concise before/after summary of the proposed edits to
+**both** `data.yaml` and `cover_letter.yaml` (not the whole files) — e.g.
+"Reordered Skills to lead with X, Y; reworded bullet 3 under Infosys to say
+'CI/CD automation' instead of 'deployment pipelines'; moved Project Z above
+Project W. Cover letter: filled in the role/company, led with the Y
+achievement paragraph instead of Z." Wait for approval. If the user asks
+for changes, revise the relevant file(s) and show the updated diff again
+before proceeding (re-verify the layout constraints from step 6 again if
+the requested changes add content). Do not render until approved.
 
 ### 8. Render
 
 ```
 python src/scripts/render.py generated/<slug>/data.yaml
+python src/scripts/render_cover_letter.py generated/<slug>/cover_letter.yaml
 ```
 
-### 9. Generate `generated/<slug>/report.md` — multi-agent, scored
+### 9. Score it — multi-agent, three scorecards, two files
 
-Don't write this report from a single pass. Split it across four
-specialist roles, each scoring one dimension independently, then combine
-their output. This catches things a single pass tends to blend together or
-soften, and gives the user a real number instead of vague prose.
+Don't write the report from a single pass, and don't stop at one score.
+This step produces **three scorecards** (Baseline, Submission, and
+optionally Target) and can produce a **second file**, `data.target.yaml`,
+when the real resume can't truthfully hit the fit target. Read this whole
+section before starting — the ordering matters.
 
-**Roles (spawn as Agent tool calls, general-purpose subagent, each with a
-self-contained prompt — they don't see this conversation, so include the
-JD text, the tailored `data.yaml`, and relevant `master.yaml`/`profile.yaml`
-content directly in each prompt):**
+**Specialist roles (spawn as Agent tool calls, general-purpose subagent,
+each with a self-contained prompt — they don't see this conversation, so
+include the JD text and the relevant resume content directly in each
+prompt):**
 
 1. **Eligibility Screener** — reads `profile.yaml` and the JD only. Finds
    hard blockers (`deal_breakers` matches, quoted from the JD) and
    borderline items (degree, years of experience, visa stance). Returns an
    **Eligibility Score (0–100)**: 100 = fully eligible now, 50 = borderline
    or profile is missing needed info, 0 = a hard deal-breaker is matched.
-2. **Technical Fit Analyst** — reads the JD, the tailored `data.yaml`, and
-   `master.yaml`. Produces the Match/Partial/Missing table (per JD skill,
-   checked against *both* sources — this is where tailoring misses surface:
-   Match in `master.yaml` but Missing/Partial in the tailored resume).
-   Returns a **Technical Skill Match Score (0–100)** based on the tailored
-   resume as submitted, plus the raw list of genuinely missing items (not
-   tailoring misses) for the Career Coach role to use next.
-3. **ATS Keyword Auditor** — reads the JD and the tailored `data.yaml`
-   only (this is what actually gets scanned). Extracts the JD's key
-   terms/phrases and checks verbatim presence. Returns an **ATS Keyword
-   Score (0–100)** plus present/missing term lists.
+   Run once per JD — doesn't change between scorecards.
+2. **Technical Fit Analyst** — reads the JD and a resume (which resume
+   depends on which scorecard, see below). Produces a Match/Partial/Missing
+   table per JD skill and a **Technical Skill Match Score (0–100)**, plus
+   the raw list of genuinely missing items.
+3. **ATS Keyword Auditor** — reads the JD and the same resume as role 2.
+   Extracts key terms/phrases and checks verbatim presence. Returns an
+   **ATS Keyword Score (0–100)** plus present/missing term lists.
+4. **Career Coach** — runs *after* role 2. Feed it role 2's missing-items
+   list plus the JD text. Returns concrete, specific prep recommendations
+   and an **Interview Readiness Score (0–100)**.
 
-   Run roles 1–3 in parallel (single message, multiple Agent calls,
-   `run_in_background: false` since you need the results before continuing) —
-   they don't depend on each other.
+Run roles 2–3 in parallel against a given resume (`run_in_background:
+false`, you need results before continuing), then role 4 sequentially
+using role 2's output. Role 1 can run any time, independently.
 
-4. **Career Coach** — runs *after* role 2 returns. Feed it role 2's list of
-   genuinely-missing items plus the JD text. Returns concrete, specific
-   prep recommendations (not generic advice) and an **Interview Readiness
-   Score (0–100)**. This is the "agents communicating" step: the Coach's
-   input is another agent's output, not something you re-derive yourself.
-
-**Synthesis (you do this part, not an agent):** combine the four scores
-into the report:
+**Fit Score formula**, used identically for every scorecard below (only
+the resume being checked changes):
 
 ```
-Final Match Score = round(0.5 × Technical + 0.3 × ATS + 0.2 × Readiness)
+Fit Score = round(0.6 × Technical Skill Match + 0.4 × ATS Keyword Match)
 ```
 
-The Eligibility Score is **not** folded into that formula — it's a gate,
-not a weight, and averaging it in would let a high technical score quietly
-paper over a hard citizenship/clearance blocker. Instead, show it as its
-own loud banner at the very top of the report:
+Eligibility and Interview Readiness are **never** folded into the Fit
+Score — Eligibility is a legal gate (shown as its own banner: ✅ ≥80,
+⚠️ BORDERLINE 30–79, 🚫 BLOCKED <30, with the quoted JD line if blocked),
+and Readiness is about interview prep, not resume-JD matching.
 
-- Eligibility ≥ 80 → `✅ ELIGIBLE`
-- Eligibility 30–79 → `⚠️ BORDERLINE — <reason>`
-- Eligibility < 30 → `🚫 BLOCKED — <quoted JD requirement>`
+**9a. Scorecard A — Baseline Fit.** Run roles 2–3 against `data/master.yaml`
+directly (as if submitted with zero tailoring). This shows where the
+candidate stands with no tailoring at all — pure informational baseline,
+not iterated on, not shown to the user unless asked (it's mainly a
+reference point for how much tailoring actually helped).
 
-**Report structure, in this order:**
+**9b. Scorecard B — Submission Fit (the real target).** Run roles 2–3
+against the tailored `data.yaml` from step 5. **Target: Fit Score ≥ 95.**
+If below 95, go back to step 5 and look for more truthful tailoring
+headroom — sharper JD-language alignment, any real content from
+`master.yaml` not yet surfaced, better emphasis/ordering — re-check the
+step 6 layout constraint, and re-score. Repeat up to ~3 tailoring passes.
 
-1. **Eligibility banner** (see above) — impossible to miss, states the
-   quoted blocking requirement if any.
-2. **Scorecard** — a table: Eligibility, Technical Skill Match, ATS Keyword
-   Match, Interview Readiness, each with its score /100 and a one-line
-   verdict, plus the **Final Match Score /100** as the last row, bolded.
-3. **Skill match table** (from the Technical Fit Analyst) — Match/Partial/
-   Missing per JD skill, against both the tailored resume and
+**9c. If Scorecard B is still below 95 after exhausting truthful tailoring
+— create `data.target.yaml`.** This only happens when the gap is a genuine
+missing skill/experience, not a wording problem. Rules for this file:
+
+- Copy `data.yaml` as the starting point.
+- Add new bullets/skills/projects representing **completion of specific
+  Career Coach recommendations** — each addition must be a close, believable
+  extension of something the candidate already has (e.g. "add a MicroBlaze
+  soft-core to the existing Zynq project," not an unrelated invented
+  project). Every addition must trace back to a specific Career Coach
+  recommendation — never add anything that doesn't.
+- No visual banner — the target PDF is styled identically to the real one.
+  It's distinguished only by the `_TARGET` filename suffix and by being
+  tracked explicitly in `report.md` (see below). (The template still
+  supports an optional `target_notice` field that renders a red banner, if
+  ever asked for again — just don't set it by default.)
+- Re-run roles 2–3 against `data.target.yaml` for **Scorecard C — Target
+  Fit**. Iterate the additions (still bounded by "believable and close to
+  what's already there") until Fit Score ≥ 95, capped at ~3 passes.
+- **Show the user the target additions as a separate approval step from
+  the real tailoring diff** (step 7 covers the real `data.yaml` changes;
+  the target additions need their own explicit sign-off, since the user
+  needs to understand exactly what's aspirational vs. true before I render
+  a PDF with a claim on it).
+- Render both: `python src/scripts/render.py generated/<slug>/data.yaml`
+  and `python src/scripts/render.py generated/<slug>/data.target.yaml`.
+
+**9d. If `data.target.yaml` was created, also create
+`cover_letter.target.yaml`** — copy `cover_letter.yaml` and add a sentence
+or two referencing the *same* projected achievements you added to
+`data.target.yaml`, so the two documents stay consistent (the cover letter
+should never claim something the paired target resume doesn't). Show this
+addition in the same approval step as 9c. No banner here either — same as
+the resume, the target cover letter is styled identically to the real one,
+distinguished only by the `_TARGET` filename suffix; never set
+`target_notice`. Render it too:
+`python src/scripts/render_cover_letter.py generated/<slug>/cover_letter.target.yaml`.
+Cover letters aren't independently scored (Fit Score applies to the resume)
+— its job here is just to stay in sync with whichever resume version it's
+paired with.
+
+**Never add anything to `data.target.yaml` or `cover_letter.target.yaml`
+that isn't traceable to a Career Coach recommendation, and never add it to
+the real `data.yaml`/`cover_letter.yaml` until the user explicitly confirms
+they've actually done it** — see "Promoting a completed target item" below.
+
+**Report structure (`generated/<slug>/report.md`), in this order:**
+
+1. **Eligibility banner** — impossible to miss, states the quoted blocking
+   requirement if any.
+2. **Scorecard B (Submission Fit)** — Technical, ATS, Fit Score, plus
+   Eligibility and Readiness for context. This is the headline scorecard —
+   it reflects the resume that actually gets submitted.
+3. **Scorecard C (Target Fit)** — only present if `data.target.yaml` was
+   created. Same format, plus an explicit list of "Additions in the TARGET
+   version — not yet true" so the user knows exactly what to complete.
+4. **Scorecard A (Baseline Fit)** — one line/small table, for context only
+   ("without any tailoring, this JD would score X — tailoring improved it
+   to Y").
+5. **Skill match table** (from the Technical Fit Analyst on Scorecard B) —
+   Match/Partial/Missing per JD skill, against both `data.yaml` and
    `master.yaml`. Call out tailoring misses separately from genuine gaps.
-4. **Gaps and what to learn** (from the Career Coach) — specific to this
-   JD's genuinely missing items.
-5. **ATS/keyword notes** (from the ATS Keyword Auditor) — present vs.
-   missing key terms, checked against the tailored resume.
-6. **Overall verdict** — one short paragraph tying the Final Match Score
-   and the eligibility banner together, e.g. "strong technical match but
-   blocked on citizenship" or "moderate match, genuinely open, focus prep
-   on X/Y."
+6. **Gaps and what to learn** (from the Career Coach) — specific,
+   actionable, and cross-referenced to what's already been added to
+   `data.target.yaml` (if any).
+7. **ATS/keyword notes** — present vs. missing key terms, checked against
+   `data.yaml` (the submittable version).
+8. **Overall verdict** — one short paragraph tying Eligibility and
+   Scorecard B together.
 
 Keep every section factual and specific to this JD — no boilerplate, no
 padding. Numbers over adjectives wherever possible.
+
+## Promoting a completed target item
+
+When the user says they've actually completed something from
+`data.target.yaml` (a project, a cert, hands-on practice with a tool):
+
+1. Move that specific addition from `data.target.yaml` into `data.yaml`,
+   worded the same way it's actually true now (don't just copy the
+   aspirational wording verbatim if the real outcome differs). Do the same
+   for `cover_letter.target.yaml` → `cover_letter.yaml` if it references the
+   same item.
+2. Re-run the step 6 layout check and re-score Scorecard B.
+3. If `data.target.yaml` has no remaining un-true additions, delete it and
+   its rendered PDF — the real `data.yaml` has caught up. Same for
+   `cover_letter.target.yaml` if it's now fully caught up too.
+4. Re-render `data.yaml` and `cover_letter.yaml`, and update `report.md`.
+
+Never do this automatically — only on the user's explicit confirmation
+that the specific item is actually done.
 
 ## Batch runs
 
@@ -305,6 +440,7 @@ are optional even in autonomous mode.
 ## Re-running a JD
 
 If the user wants to redo tailoring for an existing `generated/<slug>/`,
-edit that folder's `data.yaml` in place (never touch `master.yaml`) and
+edit that folder's `data.yaml` and/or `cover_letter.yaml` in place (never
+touch `master.yaml` or `cover_letter.yaml` at the `data/` root) and
 re-render. Re-generate `report.md` only if the JD or the tailoring changed
 meaningfully.

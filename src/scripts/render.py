@@ -64,8 +64,10 @@ def filename_prefix() -> str:
 
 
 def default_output_path(data_path: Path) -> Path:
-    """generated/master/<prefix>master.pdf for the base resume, or
-    <same folder as data_path>/<prefix><folder name>.pdf for a tailored job."""
+    """generated/master/<prefix>master.pdf for the base resume,
+    <same folder as data_path>/<prefix><folder name>.pdf for a tailored job's
+    submittable data.yaml, or the same with a _TARGET suffix for a
+    data.target.yaml (a projected, not-yet-true resume — see CLAUDE.md)."""
     prefix = filename_prefix()
     master_path = (ROOT / "data" / "master.yaml").resolve()
 
@@ -75,7 +77,8 @@ def default_output_path(data_path: Path) -> Path:
         return out_dir / f"{prefix}master.pdf"
 
     slug = data_path.parent.name
-    return data_path.parent / f"{prefix}{slug}.pdf"
+    suffix = "_TARGET" if data_path.name == "data.target.yaml" else ""
+    return data_path.parent / f"{prefix}{slug}{suffix}.pdf"
 
 
 def render(data_path: Path, out_path: Path | None = None) -> Path:

@@ -12,6 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 MASTER_DATA = ROOT / "data" / "master.yaml"
+MASTER_COVER_LETTER = ROOT / "data" / "cover_letter.yaml"
 GENERATED = ROOT / "generated"
 
 # Characters not allowed in Windows file/folder names.
@@ -33,6 +34,8 @@ if __name__ == "__main__":
     job_dir.mkdir(parents=True, exist_ok=False)
 
     shutil.copy(MASTER_DATA, job_dir / "data.yaml")
+    if MASTER_COVER_LETTER.exists():
+        shutil.copy(MASTER_COVER_LETTER, job_dir / "cover_letter.yaml")
 
     jd_dest = job_dir / "jd.txt"
     if len(sys.argv) > 2:
@@ -43,4 +46,8 @@ if __name__ == "__main__":
     print(f"Created {job_dir}")
     print(f"  - {jd_dest.name} (paste/fill the job description)")
     print(f"  - data.yaml (copy of master.yaml — tailor this per the JD)")
+    if MASTER_COVER_LETTER.exists():
+        print(f"  - cover_letter.yaml (copy of data/cover_letter.yaml — tailor this per the JD)")
     print(f"Then render with: python src/scripts/render.py {job_dir / 'data.yaml'}")
+    if MASTER_COVER_LETTER.exists():
+        print(f"  and: python src/scripts/render_cover_letter.py {job_dir / 'cover_letter.yaml'}")
